@@ -1,0 +1,73 @@
+// Broker list — mirrors the data in redact.html.
+// behavior: "email"  -> pop a pre-filled mail to `email` address (fully hands-off except hitting send)
+//           "assist" -> open opt-out page, auto-fill fields, pause for you to solve captcha / pick record / submit
+// Anything whose method needs phone code, ID upload, account, or a fee is still "assist" (a human step is unavoidable).
+
+const B = [
+  { id: "spokeo", n: "Spokeo", c: "people-search", u: "https://www.spokeo.com/optout", m: "Form+email", t: "Paste listing URL, confirm via email" },
+  { id: "whitepages", n: "Whitepages", c: "people-search", u: "https://www.whitepages.com/suppression-requests", m: "Form+phone", t: "Phone code verify" },
+  { id: "beenverified", n: "BeenVerified", c: "background", u: "https://www.beenverified.com/app/optout/search", m: "Form+email", t: "Search, claim, email confirm" },
+  { id: "instantcheckmate", n: "Instant Checkmate", c: "background", u: "https://www.instantcheckmate.com/opt-out/", m: "Form+email", t: "Search record, email confirm" },
+  { id: "truthfinder", n: "TruthFinder", c: "background", u: "https://www.truthfinder.com/opt-out/", m: "Form+email", t: "Similar to ICM flow" },
+  { id: "intelius", n: "Intelius", c: "people-search", u: "https://intelius.com/opt-out/submit-request", m: "Form", t: "Suppression form" },
+  { id: "peoplefinder", n: "PeopleFinder", c: "people-search", u: "https://www.peoplefinders.com/opt-out", m: "Form", t: "Enter info, confirm removal" },
+  { id: "radaris", n: "Radaris", c: "people-search", u: "https://radaris.com/control/privacy", m: "Account+email", t: "Free account required" },
+  { id: "mylife", n: "MyLife", c: "reputation", u: "https://www.mylife.com/privacy/remove-my-information.pubview", m: "Form+phone", t: "May require phone verify" },
+  { id: "peoplesmartus", n: "PeopleSmart", c: "people-search", u: "https://www.peoplesmart.com/opt-out-request", m: "Form", t: "Search and opt out" },
+  { id: "zabasearch", n: "ZabaSearch", c: "people-search", u: "https://www.zabasearch.com/block_records/", m: "Email", t: "Email privacy@zabasearch.com", email: "privacy@zabasearch.com" },
+  { id: "usphonebook", n: "US Phonebook", c: "phone", u: "https://www.usphonebook.com/opt-out", m: "Form", t: "Standard opt-out" },
+  { id: "acxiom", n: "Acxiom", c: "marketing", u: "https://www.acxiom.com/optout/", m: "Form", t: "Major data aggregator" },
+  { id: "epsilon", n: "Epsilon", c: "marketing", u: "https://www.epsilon.com/us/privacy-policy/opt-out", m: "Form", t: "Large marketing data firm" },
+  { id: "corelogic", n: "CoreLogic", c: "aggregator", u: "https://optout.corelogic.com/", m: "Form", t: "Property/address data" },
+  { id: "lexisnexis", n: "LexisNexis", c: "aggregator", u: "https://optout.lexisnexis.com/", m: "Form+ID", t: "May require ID upload" },
+  { id: "fastpeoplesearch", n: "FastPeopleSearch", c: "people-search", u: "https://www.fastpeoplesearch.com/removal", m: "Form", t: "Captcha required" },
+  { id: "truepeoplesearch", n: "TruePeopleSearch", c: "people-search", u: "https://www.truepeoplesearch.com/removal", m: "Form", t: "Usually fast removal" },
+  { id: "cyberbackgroundchecks", n: "Cyber Background Checks", c: "background", u: "https://www.cyberbackgroundchecks.com/removal", m: "Form", t: "Standard removal form" },
+  { id: "publicrecordsnow", n: "Public Records Now", c: "people-search", u: "https://www.publicrecordsnow.com/static/view/optout", m: "Form", t: "" },
+  { id: "addresses", n: "Addresses.com", c: "address", u: "https://www.addresses.com/optout.php", m: "Form", t: "Address-focused broker" },
+  { id: "anywho", n: "AnyWho", c: "phone", u: "https://www.anywho.com/privacy", m: "Form", t: "AT&T YP legacy" },
+  { id: "411", n: "411.com", c: "phone", u: "https://www.411.com/privacy", m: "Form", t: "" },
+  { id: "yellowpages", n: "Yellow Pages", c: "phone", u: "https://www.yellowpages.com/optout", m: "Form", t: "" },
+  { id: "familytreenow", n: "Family Tree Now", c: "people-search", u: "https://www.familytreenow.com/optout", m: "Form", t: "Very fast removal" },
+  { id: "clustrmaps", n: "Clustrmaps", c: "people-search", u: "https://clustrmaps.com/bl/opt-out", m: "Form", t: "" },
+  { id: "peekyou", n: "PeekYou", c: "people-search", u: "https://www.peekyou.com/about/contact/optout/", m: "Form", t: "" },
+  { id: "pipl", n: "Pipl", c: "aggregator", u: "https://pipl.com/personal-information-removal-request", m: "Form", t: "Used by businesses" },
+  { id: "voterrecords", n: "VoterRecords.com", c: "people-search", u: "https://voterrecords.com/opt-out", m: "Form", t: "Public voter registration data" },
+  { id: "thatsthem", n: "ThatsThem", c: "people-search", u: "https://thatsthem.com/optout", m: "Form", t: "" },
+  { id: "smartbackgroundchecks", n: "Smart Background Checks", c: "background", u: "https://www.smartbackgroundchecks.com/optout", m: "Form", t: "" },
+  { id: "nuwber", n: "Nuwber", c: "people-search", u: "https://nuwber.com/removal/link", m: "Form", t: "" },
+  { id: "searchpeoplefree", n: "Search People Free", c: "people-search", u: "https://www.searchpeoplefree.com/opt-out", m: "Form", t: "" },
+  { id: "idtrue", n: "IDTrue", c: "people-search", u: "https://www.idtrue.com/opt-out/", m: "Form", t: "" },
+  { id: "arrest", n: "Arrest.org", c: "reputation", u: "https://arrest.org/opt-out/", m: "Form", t: "Arrest records" },
+  { id: "mugshots", n: "Mugshots.com", c: "reputation", u: "https://mugshots.com/removal", m: "Paid/form", t: "May require fee" },
+  { id: "bustedmugshots", n: "Busted Mugshots", c: "reputation", u: "https://bustedmugshots.com/removal", m: "Form", t: "" },
+  { id: "ussearch", n: "US Search", c: "people-search", u: "https://www.ussearch.com/opt-out/", m: "Form+email", t: "" },
+  { id: "privaterecords", n: "Private Records", c: "people-search", u: "https://privaterecords.net/optout", m: "Form", t: "" },
+  { id: "homemetry", n: "Homemetry", c: "address", u: "https://homemetry.com/control/privacy", m: "Account", t: "Property data" },
+  { id: "dataveria", n: "Dataveria", c: "people-search", u: "https://dataveria.com/ng/control/privacy", m: "Form", t: "" },
+  { id: "gladiknow", n: "Glad I Know", c: "people-search", u: "https://gladiknow.com/opt-out", m: "Form", t: "" },
+  { id: "verecor", n: "Verecor", c: "people-search", u: "https://verecor.com/ng/control/privacy", m: "Form", t: "" },
+  { id: "usapeoplesearch", n: "USA People Search", c: "people-search", u: "https://www.usa-people-search.com/manage", m: "Form", t: "" },
+  { id: "advancedbc", n: "Advanced Background Checks", c: "background", u: "https://www.advancedbackgroundchecks.com/removal", m: "Form", t: "" },
+  { id: "kiwisearches", n: "Kiwi Searches", c: "people-search", u: "https://kiwisearches.com/optout", m: "Form", t: "" },
+  { id: "backgroundcheckrun", n: "BackgroundCheck.run", c: "background", u: "https://backgroundcheck.run/opt-out", m: "Form", t: "" },
+  { id: "xlek", n: "Xlek", c: "people-search", u: "https://xlek.com/optout", m: "Form", t: "" },
+  { id: "councilon", n: "CouncilOn", c: "aggregator", u: "https://www.councilon.com/ex/manage/optout", m: "Form", t: "" },
+  { id: "quickpeopletrace", n: "Quick People Trace", c: "people-search", u: "https://www.quickpeopletrace.com/optout", m: "Form", t: "" },
+  { id: "inforver", n: "Inforver", c: "people-search", u: "https://inforver.com/ng/control/privacy", m: "Form", t: "" },
+  { id: "recordscheck", n: "Records Check", c: "background", u: "https://recordscheck.net/optout", m: "Form", t: "" },
+  { id: "peoplsearch", n: "Peopl Search", c: "people-search", u: "https://www.peoplsearch.com/optout.aspx", m: "Form", t: "" },
+  { id: "findpeoplesearch", n: "Find People Search", c: "people-search", u: "https://www.findpeoplesearch.com/optout", m: "Form", t: "" },
+  { id: "brbpublications", n: "BRB Publications", c: "background", u: "https://www.brbpub.com/privacy/", m: "Email", t: "Contact for removal" },
+  { id: "blackbookonline", n: "Black Book Online", c: "people-search", u: "https://www.blackbookonline.info/USA-Public-Records.aspx", m: "Email", t: "Email removal request" },
+  { id: "checkpeople", n: "CheckPeople", c: "background", u: "https://www.checkpeople.com/opt-out", m: "Form", t: "" },
+  { id: "rehold", n: "Rehold", c: "address", u: "https://rehold.com/en_US/control/privacy", m: "Form", t: "Address/property data" },
+  { id: "socialsearch", n: "Social Searcher", c: "aggregator", u: "https://www.social-searcher.com/gdpr/", m: "Form", t: "GDPR focused" },
+  { id: "datacaptive", n: "DataCaptive", c: "marketing", u: "https://www.datacaptive.com/opt-out/", m: "Form", t: "" },
+];
+
+function behavior(b) {
+  return b.email ? "email" : "assist";
+}
+
+module.exports = { B, behavior };

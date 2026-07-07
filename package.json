@@ -1,0 +1,16 @@
+{
+  "name": "redact-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Semi-automated data-broker opt-out assistant (companion to redact.html)",
+  "scripts": {
+    "start": "node server.js",
+    "panel": "node server.js",
+    "cli": "node run.js",
+    "list": "node run.js --list"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}

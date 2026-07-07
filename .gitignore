@@ -1,0 +1,5 @@
+node_modules/
+profile.json
+status.json
+.chrome-profile/
+.DS_Store
